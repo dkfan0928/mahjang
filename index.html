@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f5f3ef">
+  <title>牌局记账</title>
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app">
+    <header id="header">
+      <button id="btn-back" class="hidden" aria-label="返回">&lsaquo;</button>
+      <h1 id="header-title">牌局记账</h1>
+      <div id="header-spacer"></div>
+    </header>
+
+    <main id="main">
+      <!-- 首页 -->
+      <section id="view-dashboard" class="view active">
+        <div class="summary-cards">
+          <div class="sum-card">
+            <span class="sum-num" id="stat-month-net">0</span>
+            <span class="sum-label">本月净赢</span>
+          </div>
+          <div class="sum-card">
+            <span class="sum-num" id="stat-total-net">0</span>
+            <span class="sum-label">累计净赢</span>
+          </div>
+          <div class="sum-card">
+            <span class="sum-num" id="stat-total-games">0</span>
+            <span class="sum-label">总局数</span>
+          </div>
+        </div>
+        <div class="section-header">
+          <h2>最近记录</h2>
+        </div>
+        <div id="recent-games" class="game-list"></div>
+        <div id="empty-dashboard" class="empty-state">
+          <div class="empty-icon">🀄</div>
+          <p>还没有记录</p>
+          <p class="empty-sub">点击下方 + 开始记账</p>
+        </div>
+      </section>
+
+      <!-- 历史 -->
+      <section id="view-history" class="view">
+        <div class="filter-bar">
+          <select id="filter-type" class="filter-select">
+            <option value="all">全部类型</option>
+            <option value="mahjong">🀄 麻将</option>
+            <option value="doudizhu">🃏 斗地主</option>
+            <option value="texas">♠️ 德州扑克</option>
+            <option value="other">🎲 其他</option>
+          </select>
+          <select id="filter-month" class="filter-select">
+            <option value="all">全部月份</option>
+          </select>
+        </div>
+        <div id="history-list" class="game-list"></div>
+        <div id="empty-history" class="empty-state hidden">
+          <div class="empty-icon">📋</div>
+          <p>没有符合条件的记录</p>
+        </div>
+      </section>
+
+      <!-- 统计 -->
+      <section id="view-stats" class="view">
+        <div id="stats-content">
+          <div class="stats-grid stats-grid-3">
+            <div class="stat-item"><span class="stat-val" id="stat-games">0</span><span class="stat-lbl">总局数</span></div>
+            <div class="stat-item"><span class="stat-val" id="stat-wins">0</span><span class="stat-lbl">胜场</span></div>
+            <div class="stat-item"><span class="stat-val" id="stat-losses">0</span><span class="stat-lbl">负场</span></div>
+          </div>
+          <div class="section-header"><h2>月度输赢</h2></div>
+          <div id="stats-monthly" class="monthly-table"></div>
+          <div class="section-header"><h2>年度输赢</h2></div>
+          <div id="stats-yearly" class="yearly-list"></div>
+          <div class="section-header"><h2>近期记录</h2></div>
+          <div id="stats-recent" class="game-list"></div>
+        </div>
+        <div id="empty-stats" class="empty-state hidden">
+          <div class="empty-icon">📊</div>
+          <p>还没有数据</p>
+        </div>
+      </section>
+    </main>
+
+    <nav id="tab-bar">
+      <button class="tab-btn active" data-view="dashboard">
+        <svg class="tab-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="9 22 9 12 15 12 15 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>首页</span>
+      </button>
+      <button class="tab-btn" data-view="history">
+        <svg class="tab-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><polyline points="12 6 12 12 16 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>记录</span>
+      </button>
+      <button id="btn-new-game" class="fab" aria-label="新牌局">
+        <svg viewBox="0 0 24 24" width="28" height="28"><line x1="12" y1="5" x2="12" y2="19" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </button>
+      <button class="tab-btn" data-view="stats">
+        <svg class="tab-icon" viewBox="0 0 24 24"><rect x="3" y="13" width="4" height="8" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="10" y="9" width="4" height="12" rx="1" fill="none" stroke="currentColor" stroke-width="2"/><rect x="17" y="5" width="4" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span>统计</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 新牌局弹窗 -->
+  <div id="modal-game" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <button class="modal-close" id="btn-close-game">&times;</button>
+        <h3 id="modal-game-title">新牌局</h3>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>玩法</label>
+          <div class="type-chips" id="game-type-chips">
+            <button class="type-chip" data-type="mahjong">🀄 麻将</button>
+            <button class="type-chip" data-type="doudizhu">🃏 斗地主</button>
+            <button class="type-chip" data-type="texas">♠️ 德州</button>
+            <button class="type-chip" data-type="other">🎲 其他</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>日期</label>
+          <input type="date" id="game-date" class="form-input">
+        </div>
+        <div class="form-group">
+          <label>输赢</label>
+          <div class="win-lose-toggle">
+            <button id="toggle-lose" class="wl-btn lose">输钱</button>
+            <button id="toggle-win" class="wl-btn win active">赢钱</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>金额</label>
+          <input type="number" id="game-amount" class="form-input amount-main" placeholder="0" inputmode="numeric" onchange="onAmountChange()" onfocus="this.select()">
+          <div class="preset-chips">
+            <button class="preset-chip" onclick="setAmount(50)">50</button>
+            <button class="preset-chip" onclick="setAmount(100)">100</button>
+            <button class="preset-chip" onclick="setAmount(200)">200</button>
+            <button class="preset-chip" onclick="setAmount(500)">500</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>备注（可选）</label>
+          <input type="text" id="game-notes" class="form-input" placeholder="如：老王家、周末局...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-save-game" class="btn-primary">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 牌局详情弹窗 -->
+  <div id="modal-detail" class="modal-overlay hidden">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <button class="modal-close" id="btn-close-detail">&times;</button>
+        <h3>详情</h3>
+      </div>
+      <div class="modal-body" id="detail-content"></div>
+      <div class="modal-footer modal-footer-row">
+        <button id="btn-delete-game" class="btn-danger-outline">删除</button>
+        <button id="btn-edit-game" class="btn-primary">编辑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
